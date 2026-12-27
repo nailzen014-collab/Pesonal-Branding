@@ -241,7 +241,7 @@
                 <p class="mt-4 text-sm text-muted">Belum ada proyek terbaru. Tambahkan lewat panel admin.</p>
             </div>
         @else
-            <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mobile-snap-grid mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($latestProjects as $project)
                     <div class="reveal">
                         <x-project-card :project="$project" />

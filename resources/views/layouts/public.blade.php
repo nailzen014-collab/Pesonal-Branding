@@ -73,7 +73,12 @@
 
     @stack('head')
 </head>
-<body class="min-h-screen bg-ink text-text">
+<body class="min-h-screen bg-ink pb-[calc(6rem+env(safe-area-inset-bottom))] text-text md:pb-0">
+    <div data-pull-refresh class="mobile-pull-refresh" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true">
+        <x-icon name="refresh" class="mobile-pull-refresh__icon h-4 w-4" />
+        <span data-pull-refresh-label>Tarik untuk menyegarkan</span>
+    </div>
+
     <x-site.loader :site-name="$siteName" />
 
     <x-site.scroll-progress />

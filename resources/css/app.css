@@ -847,6 +847,180 @@ html.light .theme-icon-moon {
     }
 }
 
+.mobile-bottom-nav {
+    display: none;
+}
+
+.site-contact-fab {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.site-back-to-top {
+    bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+.mobile-pull-refresh {
+    position: fixed;
+    z-index: 80;
+    top: calc(0.75rem + env(safe-area-inset-top));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid rgb(var(--line));
+    border-radius: 9999px;
+    background: rgb(var(--surface) / 0.95);
+    color: rgb(var(--text));
+    font-size: 0.75rem;
+    box-shadow: var(--shadow-card);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -150%);
+    transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+
+.mobile-pull-refresh[data-pulling='true'] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.mobile-pull-refresh[data-ready='true'] {
+    border-color: rgb(225 29 46 / 0.6);
+    background: rgb(225 29 46 / 0.16);
+}
+
+.mobile-pull-refresh[data-refreshing='true'] .mobile-pull-refresh__icon {
+    animation: mobile-refresh-spin 0.8s linear infinite;
+}
+
+.mobile-skeleton-media,
+.mobile-skeleton-line {
+    display: block;
+    background: rgb(var(--surface-2));
+    animation: mobile-skeleton-pulse 1.35s ease-in-out infinite;
+}
+
+.mobile-skeleton-media {
+    aspect-ratio: 16 / 9;
+    border-radius: 1rem 1rem 0 0;
+}
+
+.mobile-skeleton-content {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.5rem;
+}
+
+.mobile-skeleton-line {
+    width: 100%;
+    height: 0.75rem;
+    border-radius: 9999px;
+}
+
+.mobile-skeleton-line--title {
+    width: 75%;
+    height: 1rem;
+}
+
+.mobile-skeleton-line--short {
+    width: 66%;
+}
+
+@media (max-width: 767px) {
+    .mobile-bottom-nav {
+        position: fixed;
+        z-index: 45;
+        right: 0.75rem;
+        bottom: calc(0.5rem + env(safe-area-inset-bottom));
+        left: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.25rem;
+        padding: 0.5rem;
+        border: 1px solid rgb(var(--line-soft));
+        border-radius: 1.25rem;
+        background: rgb(var(--ink) / 0.88);
+        box-shadow: var(--shadow-card-lg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    .mobile-bottom-nav a,
+    .mobile-bottom-nav button {
+        display: flex;
+        min-width: 0;
+        min-height: 3.25rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        border: 0;
+        border-radius: 0.875rem;
+        background: transparent;
+        color: rgb(var(--muted));
+        font: inherit;
+        font-size: 0.625rem;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    .mobile-bottom-nav svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .mobile-bottom-nav [aria-current='page'] {
+        background: rgb(225 29 46 / 0.16);
+        color: rgb(var(--text));
+    }
+
+    .mobile-snap-grid {
+        display: flex;
+        margin-right: -1rem;
+        margin-left: -1rem;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 0 1rem 1rem;
+        overscroll-behavior-x: contain;
+        scroll-padding-inline: 1rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-snap-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-snap-grid > * {
+        flex: 0 0 min(86%, 26rem);
+        scroll-snap-align: start;
+    }
+
+    .site-contact-fab {
+        right: 1rem;
+        bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    .site-back-to-top {
+        right: 1rem;
+        bottom: calc(10rem + env(safe-area-inset-bottom));
+    }
+}
+
+@keyframes mobile-refresh-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes mobile-skeleton-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
 .page-loader {
     position: fixed;
     inset: 0;

@@ -24,7 +24,14 @@
         const navigation = performance.getEntriesByType('navigation')[0];
         const scope = document.documentElement.dataset.themeScope ?? 'public';
         const storageKey = `page-loader-seen:${scope}`;
-        const shouldShow = navigation?.type === 'reload' || !sessionStorage.getItem(storageKey);
+        const skipRefreshLoader = sessionStorage.getItem('skip-page-loader-on-refresh') === '1';
+
+        if (skipRefreshLoader) {
+            sessionStorage.removeItem('skip-page-loader-on-refresh');
+        }
+
+        const shouldShow = !skipRefreshLoader
+            && (navigation?.type === 'reload' || !sessionStorage.getItem(storageKey));
 
         if (!shouldShow) {
             loader.remove();

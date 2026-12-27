@@ -6,7 +6,7 @@
     - $nextPage : nomor halaman berikutnya, atau null bila sudah habis
     - $query    : filter aktif supaya permintaan berikutnya konsisten
 --}}
-<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-card-grid>
+<div class="mobile-snap-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-card-grid>
     @foreach ($projects as $project)
         <div class="reveal">
             <x-project-card :project="$project" />

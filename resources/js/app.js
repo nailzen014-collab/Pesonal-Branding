@@ -27,12 +27,27 @@ function initLoadMore() {
     const label = button.querySelector('span:last-of-type');
     const originalLabel = label?.textContent.trim() ?? '';
     const loadingLabel = button.dataset.loadingLabel ?? 'Memuat...';
+    const skeleton = document.createElement('div');
+
+    skeleton.className = 'mobile-skeleton-item card !p-0';
+    skeleton.dataset.loadingSkeleton = '';
+    skeleton.setAttribute('aria-hidden', 'true');
+    skeleton.innerHTML = `
+        <div class="mobile-skeleton-media"></div>
+        <div class="mobile-skeleton-content">
+            <span class="mobile-skeleton-line mobile-skeleton-line--title"></span>
+            <span class="mobile-skeleton-line"></span>
+            <span class="mobile-skeleton-line mobile-skeleton-line--short"></span>
+        </div>
+    `;
 
     button.addEventListener('click', async () => {
         if (button.disabled) {
             return;
         }
 
+        grid?.append(skeleton);
+        grid?.setAttribute('aria-busy', 'true');
         button.disabled = true;
         button.classList.add('pointer-events-none', 'opacity-70');
 
@@ -88,8 +103,104 @@ function initLoadMore() {
 
             button.disabled = false;
             button.classList.remove('pointer-events-none', 'opacity-70');
+        } finally {
+            skeleton.remove();
+            grid?.removeAttribute('aria-busy');
         }
     });
+}
+
+function initPullToRefresh() {
+    const main = document.querySelector('main');
+    const indicator = document.querySelector('[data-pull-refresh]');
+    const label = indicator?.querySelector('[data-pull-refresh-label]');
+
+    if (!main || !indicator || !label
+        || !window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches) {
+        return;
+    }
+
+    const threshold = 72;
+    let startY = null;
+    let startX = null;
+    let distance = 0;
+    let refreshing = false;
+
+    const reset = () => {
+        startY = null;
+        startX = null;
+        distance = 0;
+        indicator.removeAttribute('data-pulling');
+        indicator.removeAttribute('data-ready');
+        indicator.removeAttribute('data-refreshing');
+        indicator.setAttribute('aria-hidden', 'true');
+        indicator.style.removeProperty('--pull-progress');
+        label.textContent = 'Tarik untuk menyegarkan';
+    };
+
+    main.addEventListener('touchstart', (event) => {
+        startY = null;
+        startX = null;
+        distance = 0;
+
+        if (refreshing || window.scrollY > 0 || event.touches.length !== 1
+            || event.target.closest('a, button, input, select, textarea, [contenteditable="true"]')) {
+            return;
+        }
+
+        startY = event.touches[0].screenY;
+        startX = event.touches[0].screenX;
+    }, { passive: true });
+
+    main.addEventListener('touchmove', (event) => {
+        if (startY === null || refreshing || window.scrollY > 0 || event.touches.length !== 1) {
+            return;
+        }
+
+        const deltaY = event.touches[0].screenY - startY;
+        const deltaX = event.touches[0].screenX - startX;
+
+        if (Math.abs(deltaX) > deltaY) {
+            startY = null;
+
+            return;
+        }
+
+        distance = Math.max(0, deltaY);
+
+        if (distance < 12) {
+            return;
+        }
+
+        event.preventDefault();
+        indicator.dataset.pulling = 'true';
+        indicator.setAttribute('aria-hidden', 'false');
+        indicator.style.setProperty('--pull-progress', `${Math.min(distance / threshold, 1)}`);
+        indicator.dataset.ready = distance >= threshold ? 'true' : 'false';
+        label.textContent = distance >= threshold
+            ? 'Lepas untuk menyegarkan'
+            : 'Tarik untuk menyegarkan';
+    }, { passive: false });
+
+    main.addEventListener('touchend', (event) => {
+        if (startY === null || event.touches.length > 0) {
+            return;
+        }
+
+        if (distance >= threshold) {
+            refreshing = true;
+            indicator.dataset.refreshing = 'true';
+            label.textContent = 'Memuat ulang...';
+            sessionStorage.setItem('skip-page-loader-on-refresh', '1');
+            window.location.reload();
+
+            return;
+        }
+
+        reset();
+    }, { passive: true });
+
+    main.addEventListener('touchcancel', reset, { passive: true });
 }
 
 function initAdminMotion() {
@@ -169,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initTypewriters();
     initScrollUI();
+    initPullToRefresh();
     initAdminMotion();
     initPublicLogoMotion();
 
